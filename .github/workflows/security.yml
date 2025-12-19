@@ -38,19 +38,25 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Run Dependency-Check (fast mode --noupdate)
+      - name: Cache Dependency-Check data
+        uses: actions/cache@v4
+        with:
+          path: odc-data
+          key: odc-data-${{ runner.os }}
+
+      - name: Run Dependency-Check (no NVD API key)
         run: |
-          mkdir -p odc-report
+          mkdir -p odc-report odc-data
           docker run --rm \
             -v "${{ github.workspace }}:/src" \
+            -v "${{ github.workspace }}/odc-data:/usr/share/dependency-check/data" \
             -v "${{ github.workspace }}/odc-report:/report" \
             owasp/dependency-check:latest \
             --scan /src \
             --out /report \
             --project "sbom-ts-mini" \
             --format "HTML" --format "JSON" \
-            --exclude "**/node_modules/**" \
-            --noupdate
+            --exclude "**/node_modules/**"
 
       - name: Upload Dependency-Check reports
         uses: actions/upload-artifact@v4
