@@ -44,13 +44,10 @@ jobs:
           path: odc-data
           key: odc-data-${{ runner.os }}
 
-      - name: Run Dependency-Check (with update)
-        env:
-          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+      - name: Run Dependency-Check (no NVD API key)
         run: |
           mkdir -p odc-report odc-data
           docker run --rm \
-            -e NVD_API_KEY="${NVD_API_KEY}" \
             -v "${{ github.workspace }}:/src" \
             -v "${{ github.workspace }}/odc-data:/usr/share/dependency-check/data" \
             -v "${{ github.workspace }}/odc-report:/report" \
@@ -60,3 +57,12 @@ jobs:
             --project "sbom-ts-mini" \
             --format "HTML" --format "JSON" \
             --exclude "**/node_modules/**"
+
+      - name: Upload Dependency-Check reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-check-report
+          path: |
+            odc-report/dependency-check-report.html
+            odc-report/dependency-check-report.json
+          retention-days: 7
